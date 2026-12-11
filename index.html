@@ -147,22 +147,28 @@ $("pn").innerHTML=`<button class="x" onclick="drawCart()">✕</button><h2 style=
 <input class="t" id="an" placeholder="Full name" value="${user.name}"><input class="t" id="ap" placeholder="Mobile (10 digits)" maxlength="10"><input class="t" id="aa" placeholder="House, street, area"><input class="t" id="ac" placeholder="City"><input class="t" id="az" placeholder="State"><input class="t" id="ax" placeholder="PIN code" maxlength="6">
 <p>Payment: Cash on Delivery</p>
 <div class="tot b"><span>Total</span>₹${T.tot}</div><div class="msg" id="em"></div><button class="btn" style="width:100%" id="pb" onclick="place()">Place order</button>`}
+
+async function waitDB(){
+ for(let i=0;i<30;i++){if(window.DB)return window.DB;await new Promise(r=>setTimeout(r,100))}
+ throw new Error("Firebase module failed to load. Check firebase-config.js on your host.");
+}
+
 async function place(){const g=i=>$(i).value.trim();
 if(!g("an")||!/^[6-9]\d{9}$/.test(g("ap"))||!g("aa")||!g("ac")||!g("az")||!/^[1-9]\d{5}$/.test(g("ax"))){$("em").textContent="Fill every field with a valid 10-digit mobile and 6-digit PIN code.";return}
 const T=totals(),btn=$("pb");btn.disabled=true;
 const code=Array.from({length:10},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");
 const items=cart.map(c=>{const p=P.find(x=>x.id===c.id);return{pid:p.id,name:p.name,size:c.size,price:p.price,q:c.q,sellerId:p.sellerId||"admin"}});
 const sellerIds=[...new Set(items.map(i=>i.sellerId))];
-try{await DB.order({code,name:g("an"),phone:g("ap"),address:{line:g("aa"),city:g("ac"),state:g("az"),pin:g("ax")},items,sellerIds,subtotal:T.sub,discount:T.dis,delivery:T.del,total:T.tot,coupon:coupon?coupon.code:"",pay:"COD",status:"Placed",date:new Date().toLocaleDateString("en-IN")})}catch(e){btn.disabled=false;$("em").textContent="Order not sent. Check your internet and try again.";return}
+try{const dbApi=await waitDB();await dbApi.order({code,name:g("an"),phone:g("ap"),address:{line:g("aa"),city:g("ac"),state:g("az"),pin:g("ax")},items,sellerIds,subtotal:T.sub,discount:T.dis,delivery:T.del,total:T.tot,coupon:coupon?coupon.code:"",pay:"COD",status:"Placed",date:new Date().toLocaleDateString("en-IN")})}catch(e){btn.disabled=false;$("em").textContent=e.message||"Order not sent. Check your internet and try again.";return}
 const ph=g("ap");cart=[];coupon=null;save("m_cart",cart);badge();
 $("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Order placed 🎉</h2><p>Your order ID is <b>${code}</b>. The shop will call you on ${ph} to confirm. Pay cash on delivery.</p><button class="btn" onclick="closeP()">Continue shopping</button>`}
 
 function selRole(r){selectedRole=r;$("rc").className=r==="customer"?"active":"";$("rs").className=r==="seller"?"active":"";$("ln").placeholder=r==="seller"?"Seller / Shop Name (for sign up)":"Name (for sign up)"}
 
 async function openLogin(m){
-if(user){let mine=[];try{mine=await DB.mine()}catch(e){}
+if(user){let mine=[];try{const dbApi=await waitDB();mine=await dbApi.mine()}catch(e){}
 const sellerNote=user.role==="seller"?`<div style="background:var(--card);padding:12px;border-radius:10px;margin:10px 0"><b>Seller Account Active</b><p style="font-size:13px;color:var(--mute);margin:4px 0">Use this same Email & Password in the Admin Console to publish pots and view your customer orders.</p><a href="admin.html" class="btn" style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 16px;margin-top:4px">Open Seller Console →</a></div>`:"";
-openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email} · Role: <b>${(user.role||"customer").toUpperCase()}</b></p>${sellerNote}<h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.items.map(i=>i.name+" x"+i.q).join(", ")}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="DB.out();closeP()">Log out</button>`);return}
+openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email} · Role: <b>${(user.role||"customer").toUpperCase()}</b></p>${sellerNote}<h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.items.map(i=>i.name+" x"+i.q).join(", ")}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="waitDB().then(d=>d.out());closeP()">Log out</button>`);return}
 selectedRole="customer";
 openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Login / Sign Up</h2><p class="msg" id="lm">${m||""}</p>
 <div class="role-tabs"><button id="rc" class="active" onclick="selRole('customer')">Customer</button><button id="rs" onclick="selRole('seller')">Seller</button></div>
@@ -171,13 +177,16 @@ openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0"
 async function login(mode){const n=$("ln").value.trim(),e=$("le").value.trim(),p=$("lp").value;
 if(!/\S+@\S+\.\S+/.test(e)||p.length<6){$("lm").textContent="Enter a valid email and a 6+ character password.";return}
 if(mode==="up"&&!n){$("lm").textContent="Enter your name to sign up.";return}
-try{const u=await DB.auth(mode,n,e,p,selectedRole);closeP();toast(u.role==="seller"?"Seller login successful!":"Welcome "+u.name)}catch(err){$("lm").textContent=({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Log in instead."})[err.code]||err.message||"Could not continue ("+err.code+")."}}
-async function gl(){try{await DB.google(selectedRole);closeP();toast("Welcome")}catch(err){$("lm").textContent="Google sign-in did not finish ("+err.code+")."}}
+try{const dbApi=await waitDB();const u=await dbApi.auth(mode,n,e,p,selectedRole);closeP();toast(u.role==="seller"?"Seller login successful!":"Welcome "+u.name)}catch(err){$("lm").textContent=({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Log in instead."})[err.code]||err.message||"Could not continue ("+err.code+")."}}
+
+async function gl(){try{const dbApi=await waitDB();await dbApi.google(selectedRole);closeP();toast("Welcome")}catch(err){$("lm").textContent=err.message||"Google sign-in did not finish ("+err.code+")."}}
 init();
-</script><script type="module">
+</script>
+<script type="module">
 import {app} from "./firebase-config.js";
 import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,getDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
 const db=getFirestore(app),au=getAuth(app);
 
 async function syncUserRole(firebaseUser, preferredRole, fallbackName){
@@ -222,13 +231,14 @@ async google(role){
 },
 out(){return signOut(au)},
 order(o){return setDoc(doc(db,"orders",o.code),{...o,uid:au.currentUser.uid,createdAt:Date.now()})},
-async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}};
+async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}
+};
 
 onAuthStateChanged(au,async u=>{
  if(!u){window.setUser(null);return}
  const profile=await syncUserRole(u);
  window.setUser(profile);
 });
-DB.watch(l=>window.setProducts(l));
+window.DB.watch(l=>window.setProducts(l));
 </script>
 </body></html>
