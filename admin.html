@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MANNU Admin</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <style>
 :root{--bg:#e9e7e3;--card:#f6f4f0;--ink:#2a1e17;--mute:#7a6b60;--terra:#b8532f;--olive:#6b7a3a;--line:#d6d1ca}
@@ -24,8 +24,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;borde
 </div><div id="toast"></div>
 <script type="module">
 import {app} from "./firebase-config.js";
-import {getFirestore,collection,onSnapshot,query,orderBy,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,onSnapshot,query,orderBy,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 const SEED=[["Traditional Matka","Water Pots","Red clay","Large",450,599,12,1,90],["Kulhad Water Jug","Water Pots","Terracotta","Medium",320,399,25,0,60],["Cooking Handi","Cooking Pots","Black clay","Medium",380,520,8,1,95],["Biryani Handi","Cooking Pots","Red clay","Large",690,850,4,1,70],["Clay Handi Set","Clay Handis","Red clay","Small",280,350,30,0,50],["Festival Diya (12)","Clay Diyas","Terracotta","Small",120,160,60,2,85],["Round Flower Pot","Flower Pots","Terracotta","Medium",210,260,18,3,40],["Hand-painted Pot","Decorative Pots","Terracotta","Large",890,1100,6,0,65],["Storage Jar","Storage Containers","Black clay","Medium",340,430,0,3,30],["Terracotta Tawa","Kitchen Items","Red clay","Medium",260,340,15,2,55],["Earthen Planter","Planters","Terracotta","Large",520,640,3,3,45],["Mini Tulsi Planter","Planters","Red clay","Small",150,190,40,0,75]]
 .map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
 
