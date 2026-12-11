@@ -4,25 +4,109 @@
 :root{--bg:#e9e7e3;--card:#f6f4f0;--ink:#2a1e17;--mute:#7a6b60;--terra:#b8532f;--olive:#6b7a3a;--line:#d6d1ca}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1814;--card:#2a231e;--ink:#f1e8df;--mute:#a89a8d;--line:#3d342d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Arial,sans-serif;padding:0 4vw 60px}
-h2{font:800 28px Georgia,serif;margin:18px 0 8px}input,select,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
-button{background:var(--terra);color:#fff;border:0;border-radius:99px;cursor:pointer;font-weight:600}button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+h2{font:800 26px Georgia,serif;margin:18px 0 10px}input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
+button{background:var(--terra);color:#fff;border:0;border-radius:99px;cursor:pointer;font-weight:600;width:auto;padding:10px 18px}button:hover{opacity:.92}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 header{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}header b{font:800 20px Georgia,serif;flex:1}
 .badge-role{background:var(--olive);color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600}
-.tabs{display:flex;gap:8px;margin:14px 0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stats div{background:var(--card);padding:10px 16px;border-radius:12px}.stats b{display:block;font-size:20px}
-.c{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:6px}.h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stats div{background:var(--card);padding:10px 16px;border-radius:12px}.stats b{display:block;font-size:20px}
+.c{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:8px}.h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .b{padding:2px 10px;border-radius:99px;background:var(--line);font-size:12px}.b.Placed{background:var(--terra);color:#fff}.b.Delivered{background:var(--olive);color:#fff}
-ul{margin:0;padding-left:18px}.r{display:flex;gap:8px}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}td input{width:80px}
-#lg{max-width:360px;margin:12vh auto;display:grid;gap:10px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none}
+ul{margin:0;padding-left:18px}.r{display:flex;gap:8px;flex-wrap:wrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;display:grid;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+.prev{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td input{width:76px;padding:6px}td img{width:42px;height:42px;object-fit:cover;border-radius:6px}
+#lg{max-width:360px;margin:12vh auto;display:grid;gap:10px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none;z-index:30}
 </style></head><body>
-<div id="lg"><h2>MANNU Seller Console</h2><p style="color:var(--mute);font-size:13px;margin:0">Log in with your Seller or Admin email & password.</p><input id="e" type="email" placeholder="Seller / Admin email"><input id="p" type="password" placeholder="Password"><button id="lb">Log in</button><p id="lm" style="color:var(--terra)"></p></div>
+
+<div id="lg">
+  <h2>MANNU Seller Console</h2>
+  <p style="color:var(--mute);font-size:13px;margin:0">Log in with your Seller or Admin email & password.</p>
+  <input id="e" type="email" placeholder="Seller / Admin email">
+  <input id="p" type="password" placeholder="Password">
+  <button id="lb" style="width:100%">Log in</button>
+  <p id="lm" style="color:var(--terra);margin:0"></p>
+</div>
+
 <div id="app" hidden>
-<header><b>MANNU Console</b><span class="badge-role" id="sellerBadge"></span><button class="g" id="lo">Log out</button></header>
-<div class="tabs"><button id="tabO" onclick="tab('o')">Customer Orders</button><button id="tabP" class="g" onclick="tab('p')">My Products & Publish</button></div>
-<div id="o"><div class="stats" id="st"></div><div id="ol"></div></div>
-<div id="p" hidden><h2>Publish New Pot</h2><div class="f"><input id="n" placeholder="Pot Name"><select id="c"></select><select id="cl"><option>Red clay</option><option>Black clay</option><option>Terracotta</option></select><select id="sz"><option>Small</option><option>Medium</option><option>Large</option></select><input id="pr" type="number" placeholder="Selling Price ₹"><input id="mp" type="number" placeholder="MRP ₹ (Original Price)"><input id="sk" type="number" placeholder="Stock Qty"><input id="im" placeholder="Photo URL (https://...)"><input id="d" placeholder="Short description"><button id="ad">Publish to Store</button></div>
-<button class="g" id="sd" hidden>Load 12 sample products (Super Admin)</button><h2>Published Products</h2><div style="overflow-x:auto"><table id="pl"></table></div></div>
-</div><div id="toast"></div>
+  <header>
+    <b>MANNU Console</b>
+    <span class="badge-role" id="sellerBadge"></span>
+    <button class="g" id="lo">Log out</button>
+  </header>
+
+  <div class="tabs">
+    <button id="tabO" onclick="tab('o')">Customer Orders</button>
+    <button id="tabP" class="g" onclick="tab('p')">My Products & Publish</button>
+    <button onclick="openPublishForm()">+ Publish a Product</button>
+  </div>
+
+  <div id="o">
+    <div class="stats" id="st"></div>
+    <div id="ol"></div>
+  </div>
+
+  <div id="p" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">Published Products</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="openPublishForm()">+ Publish a Product</button>
+        <button class="g" id="sd" hidden>Load 12 sample products (Super Admin)</button>
+      </div>
+    </div>
+
+    <div class="box" id="pubBox" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Publish a Product</h3>
+        <button class="g" onclick="$('pubBox').hidden=true">✕ Close</button>
+      </div>
+
+      <div class="grid2">
+        <label>Pot Name *<input id="n" placeholder="e.g. Clay Matka Pot"></label>
+        <label>Category<select id="c"></select></label>
+        <label>Clay Type<select id="cl"><option>Red clay</option><option>Black clay</option><option>Terracotta</option></select></label>
+        <label>Pot Size<select id="sz"><option>Small</option><option>Medium</option><option>Large</option></select></label>
+      </div>
+
+      <div class="grid2">
+        <label>Selling Price (₹) *<input id="pr" type="number" min="1" placeholder="e.g. 450" oninput="calcDisc('pr')"></label>
+        <label>MRP / Original Price (₹)<input id="mp" type="number" min="1" placeholder="e.g. 600" oninput="calcDisc('mp')"></label>
+        <label>Discount (%)<input id="dc" type="number" min="0" max="90" placeholder="Auto or %" oninput="calcDisc('dc')"></label>
+        <label>Stock Quantity<input id="sk" type="number" min="1" placeholder="Default 10"></label>
+      </div>
+
+      <div class="grid2">
+        <label>Shop Name *<input id="sn" placeholder="Enter your shop name"></label>
+        <label>Shop Details / Location *<input id="sdet" placeholder="e.g. Tirupati Pottery Shop, COD available"></label>
+      </div>
+
+      <label>Product Description<textarea id="d" rows="2" placeholder="Describe clay quality, capacity, usage..."></textarea></label>
+
+      <div class="box" style="margin:0;background:var(--bg)">
+        <label>Choose Product Image from Phone / Gallery (Camera / File access)
+          <input id="fileImg" type="file" accept="image/*" capture="environment" onchange="handleImgFile(event)">
+        </label>
+        <label>Or Paste Image URL (optional)
+          <input id="im" placeholder="https://... (auto-filled if image selected)">
+        </label>
+        <div style="display:flex;align-items:center;gap:12px">
+          <img id="imgPrev" class="prev" src="" alt="Preview" hidden>
+          <span id="imgStatus" style="font-size:12px;color:var(--mute)">No image selected</span>
+        </div>
+      </div>
+
+      <p id="pubErr" style="color:var(--terra);margin:0;font-size:13px"></p>
+      <button id="ad" style="width:100%;padding:12px">Publish</button>
+    </div>
+
+    <div style="overflow-x:auto;margin-top:12px"><table id="pl"></table></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getFirestore,collection,onSnapshot,query,orderBy,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -38,19 +122,17 @@ const app=initializeApp({
   measurementId:"G-1GV117JV5S"
 });
 
-import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js")
-  .then(m=>m.isSupported().then(ok=>{if(ok)m.getAnalytics(app)}))
-  .catch(()=>{});
-
 const SEED=[["Traditional Matka","Water Pots","Red clay","Large",450,599,12,1,90],["Kulhad Water Jug","Water Pots","Terracotta","Medium",320,399,25,0,60],["Cooking Handi","Cooking Pots","Black clay","Medium",380,520,8,1,95],["Biryani Handi","Cooking Pots","Red clay","Large",690,850,4,1,70],["Clay Handi Set","Clay Handis","Red clay","Small",280,350,30,0,50],["Festival Diya (12)","Clay Diyas","Terracotta","Small",120,160,60,2,85],["Round Flower Pot","Flower Pots","Terracotta","Medium",210,260,18,3,40],["Hand-painted Pot","Decorative Pots","Terracotta","Large",890,1100,6,0,65],["Storage Jar","Storage Containers","Black clay","Medium",340,430,0,3,30],["Terracotta Tawa","Kitchen Items","Red clay","Medium",260,340,15,2,55],["Earthen Planter","Planters","Terracotta","Large",520,640,3,3,45],["Mini Tulsi Planter","Planters","Red clay","Small",150,190,40,0,75]]
-.map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",sellerId:"admin",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
+.map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",shopName:"MANNU Store",shopDetails:"Handcrafted across India",sellerId:"admin",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
 
 const db=getFirestore(app),au=getAuth(app),$=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CATS=["Water Pots","Cooking Pots","Clay Handis","Clay Diyas","Flower Pots","Decorative Pots","Storage Containers","Kitchen Items","Planters"];
-let orders=[],prods=[],started=false,first=true,currentUser=null;
+let orders=[],prods=[],started=false,first=true,currentUser=null,uploadedImgData="";
+
 $("c").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2500)};
+
 $("lb").onclick=async()=>{
  $("lm").textContent="Logging in...";
  try{await signInWithEmailAndPassword(au,$("e").value.trim(),$("p").value)}catch(e){$("lm").textContent="Wrong email or password."}
@@ -70,6 +152,7 @@ onAuthStateChanged(au,async u=>{
  if(!ok){$("lm").textContent="Access Denied: Sign up as a Seller first.";await signOut(au);return}
  currentUser={uid:u.uid,email:u.email,name:userData.name||u.displayName||u.email.split("@")[0],role:userData.role};
  $("sellerBadge").textContent=`${currentUser.name} (${currentUser.role.toUpperCase()})`;
+ if(!$("sn").value)$("sn").value=currentUser.name;
  if(currentUser.role==="admin")$("sd").hidden=false;
  $("lg").hidden=true;$("app").hidden=false;$("lm").textContent="";
  if(!started){started=true;start()}
@@ -85,7 +168,7 @@ function start(){
  },e=>toast("Cannot read orders: check Firestore rules"));
 
  onSnapshot(collection(db,"products"),s=>{
-  const allProds=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.t-a.t);
+  const allProds=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.t||0)-(a.t||0));
   prods=currentUser.role==="admin"?allProds:allProds.filter(p=>p.sellerId===currentUser.uid);
   rp();
  });
@@ -109,10 +192,56 @@ function ro(){
 }
 
 function rp(){
- $("pl").innerHTML="<tr><th>Name<th>Category<th>Price ₹<th>MRP ₹<th>Discount<th>Stock<th>Status<th></tr>"+prods.map((p,i)=>{
+ $("pl").innerHTML="<tr><th>Photo<th>Name<th>Shop<th>Price ₹<th>MRP ₹<th>Discount<th>Stock<th>Status<th>Action</tr>"+prods.map((p,i)=>{
   const off=p.mrp>p.price?Math.round(100-p.price/p.mrp*100)+"%":"0%";
-  return `<tr><td>${esc(p.name)}<td>${esc(p.cat)}<td><input type="number" value="${+p.price}" onchange="upP(${i},'price',+this.value)"><td><input type="number" value="${+p.mrp}" onchange="upP(${i},'mrp',+this.value)"><td><b>${off}</b><td><input type="number" value="${+p.stock}" onchange="upP(${i},'stock',+this.value)"><td><select onchange="upP(${i},'status',this.value)"><option ${p.status==="approved"?"selected":""} value="approved">Visible</option><option ${p.status!=="approved"?"selected":""} value="hidden">Hidden</option></select><td><button class="g" onclick="delP(${i})">Delete</button></tr>`;
+  const thumb=p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:"—";
+  return `<tr><td>${thumb}<td>${esc(p.name)}<td>${esc(p.shopName||p.seller||"")}<td><input type="number" value="${+p.price}" onchange="upP(${i},'price',+this.value)"><td><input type="number" value="${+p.mrp}" onchange="upP(${i},'mrp',+this.value)"><td><b>${off}</b><td><input type="number" value="${+p.stock}" onchange="upP(${i},'stock',+this.value)"><td><select onchange="upP(${i},'status',this.value)"><option ${p.status==="approved"?"selected":""} value="approved">Visible</option><option ${p.status!=="approved"?"selected":""} value="hidden">Hidden</option></select><td><button class="g" onclick="delP(${i})">Delete</button></tr>`;
  }).join("");
+}
+
+function openPublishForm(){
+ tab("p");
+ $("pubBox").hidden=false;
+ if(currentUser && !$("sn").value)$("sn").value=currentUser.name;
+ $("pubBox").scrollIntoView({behavior:"smooth"});
+}
+
+function calcDisc(src){
+ const pr=+$("pr").value||0;
+ const mp=+$("mp").value||0;
+ const dc=+$("dc").value||0;
+ if(src==="dc" && pr>0 && dc>=0 && dc<95){
+  $("mp").value=Math.round(pr/(1-dc/100));
+ }else if(mp>0 && pr>0 && mp>=pr){
+  $("dc").value=Math.round(100-(pr/mp)*100);
+ }else if(mp>0 && pr>0 && mp<pr){
+  $("dc").value=0;
+ }
+}
+
+function handleImgFile(ev){
+ const file=ev.target.files && ev.target.files[0];
+ if(!file)return;
+ $("imgStatus").textContent="Processing image...";
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas");
+   const maxSide=700;
+   let w=img.width, h=img.height;
+   if(w>h && w>maxSide){h=Math.round(h*maxSide/w);w=maxSide;}
+   else if(h>maxSide){w=Math.round(w*maxSide/h);h=maxSide;}
+   canvas.width=w; canvas.height=h;
+   canvas.getContext("2d").drawImage(img,0,0,w,h);
+   uploadedImgData=canvas.toDataURL("image/jpeg",0.75);
+   $("imgPrev").src=uploadedImgData;
+   $("imgPrev").hidden=false;
+   $("imgStatus").textContent="Image ready ("+file.name+")";
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
 }
 
 async function conf(i){
@@ -128,17 +257,60 @@ function setS(i,v){updateDoc(doc(db,"orders",orders[i].id),{status:v});toast("St
 
 $("ad").onclick=async()=>{
  const v=id=>$(id).value.trim();
- if(!v("n")||!+v("pr")){toast("Enter pot name and selling price");return}
- const price=+v("pr"), mrp=+v("mp")||price;
- await addDoc(collection(db,"products"),{
-  name:v("n"),cat:$("c").value,clay:$("cl").value,size:$("sz").value,
-  price,mrp,stock:+v("sk")||10,img:v("im"),
-  desc:v("d")||$("cl").value+", handmade",
-  shape:0,pop:50,status:"approved",
-  seller:currentUser.name,sellerId:currentUser.uid,t:Date.now()
- });
- ["n","pr","mp","sk","im","d"].forEach(id=>$(id).value="");
- toast("Pot published to entire store!");
+ $("pubErr").textContent="";
+ if(!v("n")){$("pubErr").textContent="Please enter Pot Name.";return}
+ if(!+v("pr") || +v("pr")<=0){$("pubErr").textContent="Please enter valid Selling Price.";return}
+ if(!v("sn")){$("pubErr").textContent="Please enter Shop Name.";return}
+ if(!v("sdet")){$("pubErr").textContent="Please enter Shop Details.";return}
+
+ const price=+v("pr");
+ const dc=+v("dc")||0;
+ let mrp=+v("mp")||0;
+ if(!mrp && dc>0 && dc<95)mrp=Math.round(price/(1-dc/100));
+ if(!mrp || mrp<price)mrp=price;
+
+ const finalImg=uploadedImgData || v("im") || "";
+ const shopName=v("sn");
+ const shopDetails=v("sdet");
+ const baseDesc=v("d")||($("cl").value+", handmade");
+
+ $("ad").disabled=true;
+ $("ad").textContent="Publishing...";
+ try{
+  await addDoc(collection(db,"products"),{
+   name:v("n"),
+   cat:$("c").value,
+   clay:$("cl").value,
+   size:$("sz").value,
+   price,
+   mrp,
+   discountPct:mrp>price?Math.round(100-price/mrp*100):0,
+   stock:+v("sk")||10,
+   img:finalImg,
+   shopName,
+   shopDetails,
+   desc:`${baseDesc} · ${shopName} (${shopDetails})`,
+   shape:0,
+   pop:50,
+   status:"approved",
+   seller:shopName,
+   sellerId:currentUser.uid,
+   t:Date.now()
+  });
+  ["n","pr","mp","dc","sk","sdet","im","d"].forEach(id=>$(id).value="");
+  $("fileImg").value="";
+  uploadedImgData="";
+  $("imgPrev").hidden=true;
+  $("imgPrev").src="";
+  $("imgStatus").textContent="No image selected";
+  $("pubBox").hidden=true;
+  toast("Product published! Visible on store for everyone.");
+ }catch(err){
+  $("pubErr").textContent="Publish failed: "+err.message;
+ }finally{
+  $("ad").disabled=false;
+  $("ad").textContent="Publish";
+ }
 };
 
 $("sd").onclick=()=>{SEED.forEach(({id,...r})=>setDoc(doc(db,"products",id),r));toast("Sample products added")};
@@ -148,5 +320,5 @@ function tab(t){
  $("o").hidden=t!=="o";$("p").hidden=t!=="p";
  $("tabO").className=t==="o"?"":"g";$("tabP").className=t==="p"?"":"g";
 }
-Object.assign(window,{conf,rej,setS,upP,delP,tab});
+Object.assign(window,{conf,rej,setS,upP,delP,tab,openPublishForm,calcDisc,handleImgFile});
 </script></body></html>
