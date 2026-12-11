@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MANNU – The Clay Pot Store</title>
 <meta name="claude:search" content="MANNU is an Indian clay pot online store. Browse water pots, cooking handis, diyas and planters, filter and search, add to cart, check out with cash on delivery, and manage products as a seller or admin. Earthy terracotta look with a grey product grid.">
@@ -183,62 +183,66 @@ async function gl(){try{const dbApi=await waitDB();await dbApi.google(selectedRo
 init();
 </script>
 <script type="module">
-import {app} from "./firebase-config.js";
-import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,getDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+try {
+  const { app } = await import("./firebase-config.js");
+  const { getFirestore, collection, onSnapshot, query, where, getDocs, setDoc, getDoc, doc } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js");
+  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");
 
-const db=getFirestore(app),au=getAuth(app);
+  const db = getFirestore(app), au = getAuth(app);
 
-async function syncUserRole(firebaseUser, preferredRole, fallbackName){
- const ref=doc(db,"users",firebaseUser.uid);
- const snap=await getDoc(ref);
- if(snap.exists()){
-  const data=snap.data();
-  return {name:data.name||firebaseUser.displayName||firebaseUser.email.split("@")[0],email:firebaseUser.email,uid:firebaseUser.uid,role:data.role||"customer"};
- }else{
-  const name=fallbackName||firebaseUser.displayName||firebaseUser.email.split("@")[0];
-  const role=preferredRole||"customer";
-  await setDoc(ref,{name,email:firebaseUser.email,role,createdAt:Date.now()});
-  return {name,email:firebaseUser.email,uid:firebaseUser.uid,role};
- }
-}
-
-window.DB={
-watch(cb){onSnapshot(query(collection(db,"products"),where("status","==","approved")),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>toast("Could not load products"))},
-async auth(mode,name,email,pw,role){
- if(mode==="up"){
-  const c=await createUserWithEmailAndPassword(au,email,pw);
-  await updateProfile(c.user,{displayName:name});
-  const u=await syncUserRole(c.user,role,name);
-  window.setUser(u);
-  return u;
- }else{
-  const c=await signInWithEmailAndPassword(au,email,pw);
-  const u=await syncUserRole(c.user,role);
-  if(role==="seller"&&u.role!=="seller"&&u.role!=="admin"){
-   await signOut(au);
-   throw new Error("This account is registered as a Customer, not a Seller.");
+  async function syncUserRole(firebaseUser, preferredRole, fallbackName) {
+    const ref = doc(db, "users", firebaseUser.uid);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      return { name: data.name || firebaseUser.displayName || firebaseUser.email.split("@")[0], email: firebaseUser.email, uid: firebaseUser.uid, role: data.role || "customer" };
+    } else {
+      const name = fallbackName || firebaseUser.displayName || firebaseUser.email.split("@")[0];
+      const role = preferredRole || "customer";
+      await setDoc(ref, { name, email: firebaseUser.email, role, createdAt: Date.now() });
+      return { name, email: firebaseUser.email, uid: firebaseUser.uid, role };
+    }
   }
-  window.setUser(u);
-  return u;
- }
-},
-async google(role){
- const c=await signInWithPopup(au,new GoogleAuthProvider());
- const u=await syncUserRole(c.user,role);
- window.setUser(u);
- return u;
-},
-out(){return signOut(au)},
-order(o){return setDoc(doc(db,"orders",o.code),{...o,uid:au.currentUser.uid,createdAt:Date.now()})},
-async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}
-};
 
-onAuthStateChanged(au,async u=>{
- if(!u){window.setUser(null);return}
- const profile=await syncUserRole(u);
- window.setUser(profile);
-});
-window.DB.watch(l=>window.setProducts(l));
+  window.DB = {
+    watch(cb) { onSnapshot(query(collection(db, "products"), where("status", "==", "approved")), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), e => toast("Could not load products")) },
+    async auth(mode, name, email, pw, role) {
+      if (mode === "up") {
+        const c = await createUserWithEmailAndPassword(au, email, pw);
+        await updateProfile(c.user, { displayName: name });
+        const u = await syncUserRole(c.user, role, name);
+        window.setUser(u);
+        return u;
+      } else {
+        const c = await signInWithEmailAndPassword(au, email, pw);
+        const u = await syncUserRole(c.user, role);
+        if (role === "seller" && u.role !== "seller" && u.role !== "admin") {
+          await signOut(au);
+          throw new Error("This account is registered as a Customer, not a Seller.");
+        }
+        window.setUser(u);
+        return u;
+      }
+    },
+    async google(role) {
+      const c = await signInWithPopup(au, new GoogleAuthProvider());
+      const u = await syncUserRole(c.user, role);
+      window.setUser(u);
+      return u;
+    },
+    out() { return signOut(au) },
+    order(o) { return setDoc(doc(db, "orders", o.code), { ...o, uid: au.currentUser.uid, createdAt: Date.now() }) },
+    async mine() { const s = await getDocs(query(collection(db, "orders"), where("uid", "==", au.currentUser.uid))); return s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => b.createdAt - a.createdAt) }
+  };
+
+  onAuthStateChanged(au, async u => {
+    if (!u) { window.setUser(null); return }
+    const profile = await syncUserRole(u);
+    window.setUser(profile);
+  });
+  window.DB.watch(l => window.setProducts(l));
+} catch (err) {
+  alert("Firebase Load Error: " + err.message);
+}
 </script>
 </body></html>
