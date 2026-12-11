@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MANNU – The Clay Pot Store</title>
 <meta name="claude:search" content="MANNU is an Indian clay pot online store. Browse water pots, cooking handis, diyas and planters, filter and search, add to cart, check out with cash on delivery, and manage products as a seller or admin. Earthy terracotta look with a grey product grid.">
@@ -45,6 +45,7 @@ input.t,select.t,textarea.t{width:100%;background:var(--card);border:1px solid v
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
 footer{padding:30px 4vw;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none;z-index:20}
+.role-tabs{display:flex;gap:8px;margin:10px 0}.role-tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}.role-tabs button.active{background:var(--terra);color:#fff;border-color:var(--terra)}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.hero,.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .im img{width:100%;height:100%;object-fit:cover;transition:.3s}.pc:hover .im img{transform:scale(1.04)}.fi img{width:52px;height:52px;object-fit:cover;border-radius:6px}.two img{width:100%;border-radius:10px}.zoom img{transform:scale(1.5)}
@@ -90,14 +91,15 @@ return `<svg viewBox="0 0 140 160" role="img" aria-label="clay pot"><ellipse cx=
 function pic(p){return p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:pot(p.clay,p.shape)}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let P=[],cart=load("m_cart",[]),wish=load("m_wish",[]),user=null,wishOnly=false,coupon=null,catSel="";window.setUser=u=>{user=u;badge()};window.setProducts=l=>{P=l;cart=cart.filter(c=>l.some(p=>p.id===c.id));render();badge()};
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2200)}
+let P=[],cart=load("m_cart",[]),wish=load("m_wish",[]),user=null,wishOnly=false,coupon=null,catSel="",selectedRole="customer";
+window.setUser=u=>{user=u;badge()};window.setProducts=l=>{P=l;cart=cart.filter(c=>l.some(p=>p.id===c.id));render();badge()};
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2500)}
 function go(id){$(id).hidden=false;$(id==="top"?"top":id).scrollIntoView({behavior:"smooth"})}
 function theme(){const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}
 function cat(c){catSel=c;$("fc").value=c;wishOnly=false;render();go("shop")}
 function init(){$("heroSvg").innerHTML=pot("Terracotta",0);$("fc").innerHTML='<option value="">All Categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
 $("catPills").innerHTML=CATS.map(c=>`<button class="btn g" onclick="cat('${c}')">${c}</button>`).join("");render();badge()}
-function badge(){$("cc").textContent=cart.reduce((a,c)=>a+c.q,0);$("wc").textContent=wish.length;$("lb").textContent=user?user.name+" ▾":"Login / Sign Up";}
+function badge(){$("cc").textContent=cart.reduce((a,c)=>a+c.q,0);$("wc").textContent=wish.length;$("lb").textContent=user?(user.role==="seller"?"🏪 ":"")+user.name+" ▾":"Login / Sign Up";}
 function render(){let L=P.filter(p=>p.status==="approved");const q=$("q").value.toLowerCase(),c=$("fc").value,s=$("fs").value,t=$("ft").value,pr=$("fp").value,a=$("fa").value;
 if(q)L=L.filter(p=>(p.name+p.cat+p.clay+p.desc).toLowerCase().includes(q));if(c)L=L.filter(p=>p.cat===c);if(s)L=L.filter(p=>p.size===s);if(t)L=L.filter(p=>p.clay===t);
 if(pr){const[lo,hi]=pr.split("-").map(Number);L=L.filter(p=>p.price>=lo&&p.price<hi)}
@@ -119,7 +121,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
 function detail(id){const p=P.find(x=>x.id===id),rel=P.filter(x=>x.cat===p.cat&&x.id!==id&&x.status==="approved").slice(0,3);
 const rv=load("m_rv_"+id,[{n:"Lakshmi, Chennai",r:5,t:"Keeps water cool even in May. Lovely finish."}]);
 $("pn").className="pn md";$("pn").style.background="var(--bg)";$("ov").className="ov on";$("ov").style.justifyContent="center";
-$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><div class="two"><div class="zw" id="zw" onclick="this.classList.toggle('zoom')" title="Tap to zoom">${pic(p)}</div><div><h2 style="margin:0">${p.name}</h2><p style="color:var(--mute)">${p.desc}. Seasoned, food-safe and fired in a traditional kiln. Sold by ${p.seller}.</p>
+$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><div class="two"><div class="zw" id="zw" onclick="this.classList.toggle('zoom')" title="Tap to zoom">${pic(p)}</div><div><h2 style="margin:0">${p.name}</h2><p style="color:var(--mute)">${p.desc}. Seasoned, food-safe and fired in a traditional kiln. Sold by <b>${p.seller||"MANNU"}</b>.</p>
 <div style="font-size:22px">₹${p.price} <s style="font-size:14px;color:var(--mute)">₹${p.mrp}</s> <span class="tag" style="position:static">${Math.round(100-p.price/p.mrp*100)}% off</span></div>
 <div class="st">${p.stock?p.stock+" in stock":"Out of stock"}</div>
 <label>Size / capacity<select class="t" id="ds"><option>${p.size}</option>${["Small (1 L)","Medium (3 L)","Large (5 L)"].filter(x=>!x.startsWith(p.size)).map(x=>`<option>${x}</option>`).join("")}</select></label>
@@ -149,33 +151,84 @@ async function place(){const g=i=>$(i).value.trim();
 if(!g("an")||!/^[6-9]\d{9}$/.test(g("ap"))||!g("aa")||!g("ac")||!g("az")||!/^[1-9]\d{5}$/.test(g("ax"))){$("em").textContent="Fill every field with a valid 10-digit mobile and 6-digit PIN code.";return}
 const T=totals(),btn=$("pb");btn.disabled=true;
 const code=Array.from({length:10},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");
-const items=cart.map(c=>{const p=P.find(x=>x.id===c.id);return{pid:p.id,name:p.name,size:c.size,price:p.price,q:c.q}});
-try{await DB.order({code,name:g("an"),phone:g("ap"),address:{line:g("aa"),city:g("ac"),state:g("az"),pin:g("ax")},items,subtotal:T.sub,discount:T.dis,delivery:T.del,total:T.tot,coupon:coupon?coupon.code:"",pay:"COD",status:"Placed",date:new Date().toLocaleDateString("en-IN")})}catch(e){btn.disabled=false;$("em").textContent="Order not sent. Check your internet and try again.";return}
+const items=cart.map(c=>{const p=P.find(x=>x.id===c.id);return{pid:p.id,name:p.name,size:c.size,price:p.price,q:c.q,sellerId:p.sellerId||"admin"}});
+const sellerIds=[...new Set(items.map(i=>i.sellerId))];
+try{await DB.order({code,name:g("an"),phone:g("ap"),address:{line:g("aa"),city:g("ac"),state:g("az"),pin:g("ax")},items,sellerIds,subtotal:T.sub,discount:T.dis,delivery:T.del,total:T.tot,coupon:coupon?coupon.code:"",pay:"COD",status:"Placed",date:new Date().toLocaleDateString("en-IN")})}catch(e){btn.disabled=false;$("em").textContent="Order not sent. Check your internet and try again.";return}
 const ph=g("ap");cart=[];coupon=null;save("m_cart",cart);badge();
 $("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Order placed 🎉</h2><p>Your order ID is <b>${code}</b>. The shop will call you on ${ph} to confirm. Pay cash on delivery.</p><button class="btn" onclick="closeP()">Continue shopping</button>`}
+
+function selRole(r){selectedRole=r;$("rc").className=r==="customer"?"active":"";$("rs").className=r==="seller"?"active":"";$("ln").placeholder=r==="seller"?"Seller / Shop Name (for sign up)":"Name (for sign up)"}
+
 async function openLogin(m){
 if(user){let mine=[];try{mine=await DB.mine()}catch(e){}
-openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email}</p><h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.items.map(i=>i.name+" x"+i.q).join(", ")}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="DB.out();closeP()">Log out</button>`);return}
-openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Login / Sign Up</h2><p class="msg" id="lm">${m||""}</p><input class="t" id="ln" placeholder="Name (for sign up)"><input class="t" id="le" type="email" placeholder="Email"><input class="t" id="lp" type="password" placeholder="Password (6+ characters)"><div class="row"><button class="btn" onclick="login('in')">Log in</button><button class="btn g" onclick="login('up')">Sign up</button></div><button class="btn g" style="width:100%;margin-top:10px" onclick="gl()">Continue with Google</button>`)}
+const sellerNote=user.role==="seller"?`<div style="background:var(--card);padding:12px;border-radius:10px;margin:10px 0"><b>Seller Account Active</b><p style="font-size:13px;color:var(--mute);margin:4px 0">Use this same Email & Password in the Admin Console to publish pots and view your customer orders.</p><a href="admin.html" class="btn" style="display:inline-block;text-decoration:none;font-size:13px;padding:8px 16px;margin-top:4px">Open Seller Console →</a></div>`:"";
+openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email} · Role: <b>${(user.role||"customer").toUpperCase()}</b></p>${sellerNote}<h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.items.map(i=>i.name+" x"+i.q).join(", ")}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="DB.out();closeP()">Log out</button>`);return}
+selectedRole="customer";
+openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Login / Sign Up</h2><p class="msg" id="lm">${m||""}</p>
+<div class="role-tabs"><button id="rc" class="active" onclick="selRole('customer')">Customer</button><button id="rs" onclick="selRole('seller')">Seller</button></div>
+<input class="t" id="ln" placeholder="Name (for sign up)"><input class="t" id="le" type="email" placeholder="Email"><input class="t" id="lp" type="password" placeholder="Password (6+ characters)"><div class="row"><button class="btn" onclick="login('in')">Log in</button><button class="btn g" onclick="login('up')">Sign up</button></div><button class="btn g" style="width:100%;margin-top:10px" onclick="gl()">Continue with Google</button>`)}
+
 async function login(mode){const n=$("ln").value.trim(),e=$("le").value.trim(),p=$("lp").value;
 if(!/\S+@\S+\.\S+/.test(e)||p.length<6){$("lm").textContent="Enter a valid email and a 6+ character password.";return}
 if(mode==="up"&&!n){$("lm").textContent="Enter your name to sign up.";return}
-try{await DB.auth(mode,n,e,p);closeP();toast("Welcome")}catch(err){$("lm").textContent=({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Log in instead."})[err.code]||"Could not continue ("+err.code+")."}}
-async function gl(){try{await DB.google();closeP()}catch(err){$("lm").textContent="Google sign-in did not finish ("+err.code+")."}}
+try{const u=await DB.auth(mode,n,e,p,selectedRole);closeP();toast(u.role==="seller"?"Seller login successful!":"Welcome "+u.name)}catch(err){$("lm").textContent=({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Log in instead."})[err.code]||err.message||"Could not continue ("+err.code+")."}}
+async function gl(){try{await DB.google(selectedRole);closeP();toast("Welcome")}catch(err){$("lm").textContent="Google sign-in did not finish ("+err.code+")."}}
 init();
 </script><script type="module">
 import {app} from "./firebase-config.js";
-import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,getDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 const db=getFirestore(app),au=getAuth(app);
+
+async function syncUserRole(firebaseUser, preferredRole, fallbackName){
+ const ref=doc(db,"users",firebaseUser.uid);
+ const snap=await getDoc(ref);
+ if(snap.exists()){
+  const data=snap.data();
+  return {name:data.name||firebaseUser.displayName||firebaseUser.email.split("@")[0],email:firebaseUser.email,uid:firebaseUser.uid,role:data.role||"customer"};
+ }else{
+  const name=fallbackName||firebaseUser.displayName||firebaseUser.email.split("@")[0];
+  const role=preferredRole||"customer";
+  await setDoc(ref,{name,email:firebaseUser.email,role,createdAt:Date.now()});
+  return {name,email:firebaseUser.email,uid:firebaseUser.uid,role};
+ }
+}
+
 window.DB={
 watch(cb){onSnapshot(query(collection(db,"products"),where("status","==","approved")),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>toast("Could not load products"))},
-async auth(mode,name,email,pw){if(mode==="up"){const c=await createUserWithEmailAndPassword(au,email,pw);await updateProfile(c.user,{displayName:name});window.setUser({name,email,uid:c.user.uid})}else await signInWithEmailAndPassword(au,email,pw)},
-google(){return signInWithPopup(au,new GoogleAuthProvider())},
+async auth(mode,name,email,pw,role){
+ if(mode==="up"){
+  const c=await createUserWithEmailAndPassword(au,email,pw);
+  await updateProfile(c.user,{displayName:name});
+  const u=await syncUserRole(c.user,role,name);
+  window.setUser(u);
+  return u;
+ }else{
+  const c=await signInWithEmailAndPassword(au,email,pw);
+  const u=await syncUserRole(c.user,role);
+  if(role==="seller"&&u.role!=="seller"&&u.role!=="admin"){
+   await signOut(au);
+   throw new Error("This account is registered as a Customer, not a Seller.");
+  }
+  window.setUser(u);
+  return u;
+ }
+},
+async google(role){
+ const c=await signInWithPopup(au,new GoogleAuthProvider());
+ const u=await syncUserRole(c.user,role);
+ window.setUser(u);
+ return u;
+},
 out(){return signOut(au)},
 order(o){return setDoc(doc(db,"orders",o.code),{...o,uid:au.currentUser.uid,createdAt:Date.now()})},
 async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}};
-onAuthStateChanged(au,u=>window.setUser(u?{name:u.displayName||u.email.split("@")[0],email:u.email,uid:u.uid}:null));
+
+onAuthStateChanged(au,async u=>{
+ if(!u){window.setUser(null);return}
+ const profile=await syncUserRole(u);
+ window.setUser(profile);
+});
 DB.watch(l=>window.setProducts(l));
 </script>
 </body></html>
