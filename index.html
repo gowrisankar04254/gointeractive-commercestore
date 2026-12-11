@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MANNU – The Clay Pot Store</title>
 <meta name="claude:search" content="MANNU is an Indian clay pot online store. Browse water pots, cooking handis, diyas and planters, filter and search, add to cart, check out with cash on delivery, and manage products as a seller or admin. Earthy terracotta look with a grey product grid.">
@@ -47,10 +47,11 @@ footer{padding:30px 4vw;color:var(--mute);font-size:13px;border-top:1px solid va
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none;z-index:20}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.hero,.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.im img{width:100%;height:100%;object-fit:cover;transition:.3s}.pc:hover .im img{transform:scale(1.04)}.fi img{width:52px;height:52px;object-fit:cover;border-radius:6px}.two img{width:100%;border-radius:10px}.zoom img{transform:scale(1.5)}
 </style></head><body>
 <header>
 <div class="logo" onclick="go('top')">MANNU<small>The Clay Pot Store</small></div>
-<nav><a onclick="go('top')">Home</a><a onclick="cat('')">Shop All</a><a onclick="cat('Water Pots')">Water Pots</a><a onclick="cat('Cooking Pots')">Cooking Pots</a><a onclick="cat('Decorative Pots')">Decorative Pots</a><a onclick="go('about')">About Us</a><a onclick="go('contact')">Contact</a><a onclick="go('panel')" id="dashLink" hidden>Dashboard</a></nav>
+<nav><a onclick="go('top')">Home</a><a onclick="cat('')">Shop All</a><a onclick="cat('Water Pots')">Water Pots</a><a onclick="cat('Cooking Pots')">Cooking Pots</a><a onclick="cat('Decorative Pots')">Decorative Pots</a><a onclick="go('about')">About Us</a><a onclick="go('contact')">Contact</a></nav>
 <div class="ic"><button class="ib" onclick="$('q').focus();go('shop')" aria-label="Search">🔍</button><button class="ib" onclick="wishOnly=!wishOnly;render();go('shop')" aria-label="Wishlist">♥ <b id="wc">0</b></button><button class="ib" onclick="openCart()" aria-label="Cart">🛒 <b id="cc">0</b></button><button class="ib" id="lb" onclick="openLogin()">Login / Sign Up</button><button class="ib" onclick="theme()" aria-label="Theme">◐</button></div>
 </header>
 
@@ -70,9 +71,8 @@ footer{padding:30px 4vw;color:var(--mute);font-size:13px;border-top:1px solid va
 </div><div class="grid" id="grid"></div></section>
 
 <section id="about"><h2>About Us</h2><p style="max-width:60ch;color:var(--mute)">MANNU brings clay back to the Indian kitchen and home. We work directly with kumhars (potters) in villages across the country, so each pot you buy pays the person who shaped it.</p>
-<div class="row"><button class="btn g" onclick="openSeller()">Sell your clay pots</button></div></section>
-<section id="panel" hidden><h2 id="panelT">Dashboard</h2><div id="panelB"></div></section>
-<footer id="contact">Contact: hello@mannu.example · +91 98765 43210 · Prices in ₹ INR · Demo store: data is saved in this browser only.</footer>
+</section>
+<footer id="contact">Contact: hello@mannu.example · +91 98765 43210 · Prices in ₹ INR · Cash on Delivery across India.</footer>
 
 <div class="ov" id="ov"><div class="pn" id="pn"></div></div>
 <div id="toast"></div>
@@ -87,18 +87,17 @@ const bodies=[`<path d="M60 40 Q20 70 38 130 Q60 160 100 130 Q120 70 80 40Z"/><r
 `<ellipse cx="70" cy="115" rx="40" ry="14"/><path d="M40 108 Q70 70 100 108Z"/><path d="M70 60 Q60 80 70 90 Q80 80 70 60Z" fill="#f2b84b"/>`,
 `<path d="M35 70 H105 L95 135 H45Z"/><rect x="30" y="60" width="80" height="14" rx="5"/>`];
 return `<svg viewBox="0 0 140 160" role="img" aria-label="clay pot"><ellipse cx="70" cy="146" rx="42" ry="6" fill="#0002"/><g fill="${f}">${bodies[s%4]}</g><path d="M42 95 Q70 105 98 95" stroke="#fff6" stroke-width="3" fill="none"/></svg>`}
-const SEED=[["Traditional Matka","Water Pots","Red clay","Large",450,599,12,1,90],["Kulhad Water Jug","Water Pots","Terracotta","Medium",320,399,25,0,60],["Cooking Handi","Cooking Pots","Black clay","Medium",380,520,8,1,95],["Biryani Handi","Cooking Pots","Red clay","Large",690,850,4,1,70],["Clay Handi Set","Clay Handis","Red clay","Small",280,350,30,0,50],["Festival Diya (12)","Clay Diyas","Terracotta","Small",120,160,60,2,85],["Round Flower Pot","Flower Pots","Terracotta","Medium",210,260,18,3,40],["Hand-painted Pot","Decorative Pots","Terracotta","Large",890,1100,6,0,65],["Storage Jar","Storage Containers","Black clay","Medium",340,430,0,3,30],["Terracotta Tawa","Kitchen Items","Red clay","Medium",260,340,15,2,55],["Earthen Planter","Planters","Terracotta","Large",520,640,3,3,45],["Mini Tulsi Planter","Planters","Red clay","Small",150,190,40,0,75]]
-.map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
+function pic(p){return p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:pot(p.clay,p.shape)}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let P=load("m_prod",SEED),cart=load("m_cart",[]),wish=load("m_wish",[]),orders=load("m_ord",[]),user=load("m_user",null),wishOnly=false,coupon=null,catSel="";
+let P=[],cart=load("m_cart",[]),wish=load("m_wish",[]),user=null,wishOnly=false,coupon=null,catSel="";window.setUser=u=>{user=u;badge()};window.setProducts=l=>{P=l;cart=cart.filter(c=>l.some(p=>p.id===c.id));render();badge()};
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2200)}
 function go(id){$(id).hidden=false;$(id==="top"?"top":id).scrollIntoView({behavior:"smooth"})}
 function theme(){const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}
 function cat(c){catSel=c;$("fc").value=c;wishOnly=false;render();go("shop")}
 function init(){$("heroSvg").innerHTML=pot("Terracotta",0);$("fc").innerHTML='<option value="">All Categories</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
 $("catPills").innerHTML=CATS.map(c=>`<button class="btn g" onclick="cat('${c}')">${c}</button>`).join("");render();badge()}
-function badge(){$("cc").textContent=cart.reduce((a,c)=>a+c.q,0);$("wc").textContent=wish.length;$("lb").textContent=user?user.name+" ▾":"Login / Sign Up";$("dashLink").hidden=!(user&&user.role!=="customer")}
+function badge(){$("cc").textContent=cart.reduce((a,c)=>a+c.q,0);$("wc").textContent=wish.length;$("lb").textContent=user?user.name+" ▾":"Login / Sign Up";}
 function render(){let L=P.filter(p=>p.status==="approved");const q=$("q").value.toLowerCase(),c=$("fc").value,s=$("fs").value,t=$("ft").value,pr=$("fp").value,a=$("fa").value;
 if(q)L=L.filter(p=>(p.name+p.cat+p.clay+p.desc).toLowerCase().includes(q));if(c)L=L.filter(p=>p.cat===c);if(s)L=L.filter(p=>p.size===s);if(t)L=L.filter(p=>p.clay===t);
 if(pr){const[lo,hi]=pr.split("-").map(Number);L=L.filter(p=>p.price>=lo&&p.price<hi)}
@@ -106,21 +105,21 @@ if(a==="in")L=L.filter(p=>p.stock>0);if(a==="low")L=L.filter(p=>p.stock>0&&p.sto
 const so=$("so").value;L.sort((x,y)=>so==="lh"?x.price-y.price:so==="hl"?y.price-x.price:so==="pop"?y.pop-x.pop:y.t-x.t);
 $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">No pots match. Clear a filter or try another word.</div>'}
 function card(p){const off=Math.round(100-p.price/p.mrp*100),h=wish.includes(p.id);
-return `<div class="pc"><div class="im" onclick="detail('${p.id}')"><span class="tag">${off}% off</span><button class="heart" onclick="event.stopPropagation();tw('${p.id}')" aria-label="Wishlist">${h?"♥":"♡"}</button>${pot(p.clay,p.shape)}</div>
+return `<div class="pc"><div class="im" onclick="detail('${p.id}')"><span class="tag">${off}% off</span><button class="heart" onclick="event.stopPropagation();tw('${p.id}')" aria-label="Wishlist">${h?"♥":"♡"}</button>${pic(p)}</div>
 <h3>${p.name}</h3><div class="d">${p.desc}</div><div class="pr">₹${p.price} <s>₹${p.mrp}</s></div>
 <div class="st ${p.stock<=10?"o":""}">${p.stock?(p.stock<=10?"Only "+p.stock+" left":p.stock+" in stock"):"Out of stock"}</div>
 <div class="row"><button class="btn" ${p.stock?"":"disabled"} onclick="add('${p.id}',1)">Add to Cart</button><button class="btn g" onclick="detail('${p.id}')">View Details</button></div></div>`}
 function tw(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save("m_wish",wish);badge();render()}
 function add(id,q,size){const p=P.find(x=>x.id===id);const k=id+(size||"");const e=cart.find(c=>c.k===k);const n=(e?e.q:0)+q;if(n>p.stock){toast("Only "+p.stock+" available");return}
 e?e.q=n:cart.push({k,id,q,size:size||p.size});save("m_cart",cart);badge();toast("Added to cart")}
-function openP(h){$("pn").innerHTML=h;$("pn").className="pn";$("ov").className="ov on"}
+function openP(h){$("ov").style.justifyContent="flex-end";$("pn").style.background="";$("pn").innerHTML=h;$("pn").className="pn";$("ov").className="ov on"}
 function closeP(){$("ov").className="ov"}
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeP()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
 function detail(id){const p=P.find(x=>x.id===id),rel=P.filter(x=>x.cat===p.cat&&x.id!==id&&x.status==="approved").slice(0,3);
 const rv=load("m_rv_"+id,[{n:"Lakshmi, Chennai",r:5,t:"Keeps water cool even in May. Lovely finish."}]);
 $("pn").className="pn md";$("pn").style.background="var(--bg)";$("ov").className="ov on";$("ov").style.justifyContent="center";
-$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><div class="two"><div class="zw" id="zw" onclick="this.classList.toggle('zoom')" title="Tap to zoom">${pot(p.clay,p.shape)}</div><div><h2 style="margin:0">${p.name}</h2><p style="color:var(--mute)">${p.desc}. Seasoned, food-safe and fired in a traditional kiln. Sold by ${p.seller}.</p>
+$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><div class="two"><div class="zw" id="zw" onclick="this.classList.toggle('zoom')" title="Tap to zoom">${pic(p)}</div><div><h2 style="margin:0">${p.name}</h2><p style="color:var(--mute)">${p.desc}. Seasoned, food-safe and fired in a traditional kiln. Sold by ${p.seller}.</p>
 <div style="font-size:22px">₹${p.price} <s style="font-size:14px;color:var(--mute)">₹${p.mrp}</s> <span class="tag" style="position:static">${Math.round(100-p.price/p.mrp*100)}% off</span></div>
 <div class="st">${p.stock?p.stock+" in stock":"Out of stock"}</div>
 <label>Size / capacity<select class="t" id="ds"><option>${p.size}</option>${["Small (1 L)","Medium (3 L)","Large (5 L)"].filter(x=>!x.startsWith(p.size)).map(x=>`<option>${x}</option>`).join("")}</select></label>
@@ -135,7 +134,7 @@ function pinCheck(){const v=$("pin").value;$("pm").textContent=/^[1-9][0-9]{5}$/
 function addRv(id){if(!user){toast("Log in to review");return}const t=$("rt").value.trim();if(!t)return;const rv=load("m_rv_"+id,[]);rv.push({n:user.name,r:+$("rr").value,t});save("m_rv_"+id,rv);detail(id)}
 function totals(){const sub=cart.reduce((a,c)=>a+c.q*P.find(p=>p.id===c.id).price,0);const dis=coupon?Math.round(sub*coupon.pct/100):0;const del=sub-dis>=999||!sub?0:60;return{sub,dis,del,tot:sub-dis+del}}
 function openCart(){$("ov").style.justifyContent="flex-end";$("pn").className="pn";$("pn").style.background="";$("ov").className="ov on";drawCart()}
-function drawCart(){const T=totals();$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Your cart</h2>`+(cart.length?cart.map((c,i)=>{const p=P.find(x=>x.id===c.id);return `<div class="fi">${pot(p.clay,p.shape)}<div>${p.name}<br><span style="color:var(--mute)">${c.size} · ₹${p.price}</span></div><span class="q"><button onclick="cq(${i},-1)">−</button> ${c.q} <button onclick="cq(${i},1)">+</button></span><button class="x" onclick="cq(${i},-99)">🗑</button></div>`}).join("")+`
+function drawCart(){const T=totals();$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Your cart</h2>`+(cart.length?cart.map((c,i)=>{const p=P.find(x=>x.id===c.id);return `<div class="fi">${pic(p)}<div>${p.name}<br><span style="color:var(--mute)">${c.size} · ₹${p.price}</span></div><span class="q"><button onclick="cq(${i},-1)">−</button> ${c.q} <button onclick="cq(${i},1)">+</button></span><button class="x" onclick="cq(${i},-99)">🗑</button></div>`}).join("")+`
 <div style="margin:14px 0"><input class="t" id="cp" placeholder="Coupon (try MANNU10)" style="width:62%"> <button class="btn g" onclick="applyC()">Apply</button></div>
 <div class="tot"><span>Subtotal</span>₹${T.sub}</div><div class="tot"><span>Discount</span>−₹${T.dis}</div><div class="tot"><span>Delivery (free above ₹999)</span>₹${T.del}</div><div class="tot b"><span>Total</span>₹${T.tot}</div>
 <button class="btn" style="width:100%;margin-top:12px" onclick="checkout()">Checkout</button>`:'<div class="empty">Your cart is empty.<br><br><button class="btn" onclick="closeP();go(\'shop\')">Browse pots</button></div>')}
@@ -144,35 +143,39 @@ function applyC(){const v=$("cp").value.trim().toUpperCase();const CP=load("m_co
 function checkout(){if(!user){closeP();openLogin("Log in to place your order.");return}const T=totals();
 $("pn").innerHTML=`<button class="x" onclick="drawCart()">✕</button><h2 style="margin-top:0">Delivery details</h2>
 <input class="t" id="an" placeholder="Full name" value="${user.name}"><input class="t" id="ap" placeholder="Mobile (10 digits)" maxlength="10"><input class="t" id="aa" placeholder="House, street, area"><input class="t" id="ac" placeholder="City"><input class="t" id="az" placeholder="State"><input class="t" id="ax" placeholder="PIN code" maxlength="6">
-<label><input type="radio" name="pay" value="COD" checked> Cash on Delivery</label><br><label><input type="radio" name="pay" value="Razorpay"> Pay online (Razorpay)</label>
-<div class="tot b"><span>Total</span>₹${T.tot}</div><div class="msg" id="em"></div><button class="btn" style="width:100%" onclick="place()">Place order</button>`}
-function place(){const g=i=>$(i).value.trim();if(!g("an")||!/^[6-9]\d{9}$/.test(g("ap"))||!g("aa")||!g("ac")||!g("az")||!/^[1-9]\d{5}$/.test(g("ax"))){$("em").textContent="Fill every field with a valid 10-digit mobile and 6-digit PIN code.";return}
-const pay=document.querySelector('[name=pay]:checked').value;const T=totals();
-const done=()=>{const id="MN"+Math.random().toString(36).slice(2,10).toUpperCase();
-orders.push({id,user:user.email,name:g("an"),addr:[g("aa"),g("ac"),g("az"),g("ax")].join(", "),items:cart.map(c=>({id:c.id,q:c.q})),total:T.tot,pay,status:"Placed",date:new Date().toLocaleDateString("en-IN")});
-cart.forEach(c=>{P.find(p=>p.id===c.id).stock-=c.q});cart=[];coupon=null;save("m_ord",orders);save("m_prod",P);save("m_cart",cart);badge();render();
-$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Order confirmed 🎉</h2><p>Your order ID is <b>${id}</b>. We will send updates as it moves from Placed to Delivered.</p><button class="btn" onclick="closeP()">Continue shopping</button>`};
-if(pay==="Razorpay"){toast("Razorpay needs your live key. Demo: payment marked paid.");}done()}
-function openLogin(m){if(user){const mine=orders.filter(o=>o.user===user.email);openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email} · ${user.role}</p><h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.pay}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="user=null;save('m_user',null);badge();closeP()">Log out</button>`);return}
-openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Login / Sign Up</h2><p class="msg">${m||""}</p><input class="t" id="ln" placeholder="Name (for sign up)"><input class="t" id="le" placeholder="Email"><input class="t" id="lp" type="password" placeholder="Password (6+ characters)">
-<select class="t" id="lr"><option value="customer">I am a customer</option><option value="seller">I am a seller / artisan</option><option value="admin">Admin (demo)</option></select>
-<button class="btn" style="width:100%" onclick="login()">Continue</button><button class="btn g" style="width:100%;margin-top:8px" onclick="$('le').value='guest@gmail.com';$('lp').value='123456';login()">Continue with Google (demo)</button>`)}
-function login(){const e=$("le").value.trim(),p=$("lp").value;if(!/\S+@\S+\.\S+/.test(e)||p.length<6){toast("Enter a valid email and a 6+ character password");return}
-user={name:$("ln").value.trim()||e.split("@")[0],email:e,role:$("lr")?$("lr").value:"customer"};if(e==="guest@gmail.com")user.role="customer";save("m_user",user);badge();closeP();toast("Welcome, "+user.name);if(cart.length&&!$("pn").innerHTML)return}
-function openSeller(){if(!user){openLogin("Sign up as a seller to list your pots.");return}if(user.role==="customer"){user.role="seller";save("m_user",user);badge()}go("panel");dash()}
-$("dashLink").onclick=()=>{go("panel");dash()};
-function dash(){const adm=user.role==="admin";$("panelT").textContent=adm?"Admin dashboard":"Seller dashboard";
-const mine=P.filter(p=>adm||p.seller===user.name),ords=adm?orders:orders.filter(o=>o.items.some(i=>mine.find(p=>p.id===i.id)));
-const rev=orders.reduce((a,o)=>a+o.total,0);
-$("panelB").innerHTML=`<div class="filters"><span class="btn g">Orders: ${ords.length}</span><span class="btn g">Sales: ₹${adm?rev:ords.reduce((a,o)=>a+o.total,0)}</span><span class="btn g">Products: ${mine.length}</span></div>
-<h3>Add product</h3><div class="filters"><input class="t" id="nn" placeholder="Name" style="width:200px"><select class="t" id="nc" style="width:170px">${CATS.map(c=>`<option>${c}</option>`).join("")}</select><select class="t" id="nk" style="width:130px">${Object.keys(COL).map(c=>`<option>${c}</option>`).join("")}</select><input class="t" id="np" type="number" placeholder="Price ₹" style="width:100px"><input class="t" id="nm" type="number" placeholder="MRP ₹" style="width:100px"><input class="t" id="ns" type="number" placeholder="Stock" style="width:90px"><button class="btn" onclick="newP()">Add</button></div>
-<p class="msg">${adm?"":"New products stay hidden until the admin approves them."}</p>
-<h3>Products</h3><div style="overflow-x:auto"><table><tr><th>Name<th>Price<th>Stock<th>Status<th></tr>${mine.map(p=>`<tr><td>${p.name}<td><input type="number" value="${p.price}" style="width:70px" onchange="up('${p.id}','price',+this.value)"><td><input type="number" value="${p.stock}" style="width:60px" onchange="up('${p.id}','stock',+this.value)"><td>${p.status}${adm&&p.status!=="approved"?` <button class="btn" onclick="up('${p.id}','status','approved')">Approve</button>`:""}<td><button class="btn g" onclick="del('${p.id}')">Delete</button></tr>`).join("")}</table></div>
-<h3>Orders</h3><div style="overflow-x:auto"><table><tr><th>ID<th>Customer<th>Total<th>Status</tr>${ords.map(o=>`<tr><td>${o.id}<td>${o.name}<br>${o.addr}<td>₹${o.total}<td>${adm?`<select onchange="os('${o.id}',this.value)">${["Placed","Packed","Shipped","Delivered"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>`:o.status}</tr>`).join("")||"<tr><td colspan=4>No orders yet</tr>"}</table></div>`}
-function newP(){const n=$("nn").value.trim(),pr=+$("np").value;if(!n||!pr){toast("Add a name and price");return}const adm=user.role==="admin";
-P.push({id:"p"+Date.now(),name:n,cat:$("nc").value,clay:$("nk").value,size:"Medium",price:pr,mrp:+$("nm").value||pr,stock:+$("ns").value||0,shape:0,pop:50,status:adm?"approved":"pending",seller:adm?"MANNU":user.name,t:Date.now(),desc:$("nk").value+", handmade"});save("m_prod",P);render();dash();toast(adm?"Product added":"Sent for admin approval")}
-function up(id,k,v){P.find(p=>p.id===id)[k]=v;save("m_prod",P);render();dash()}
-function del(id){P=P.filter(p=>p.id!==id);save("m_prod",P);render();dash()}
-function os(id,s){orders.find(o=>o.id===id).status=s;save("m_ord",orders);toast("Order "+s)}
+<p>Payment: Cash on Delivery</p>
+<div class="tot b"><span>Total</span>₹${T.tot}</div><div class="msg" id="em"></div><button class="btn" style="width:100%" id="pb" onclick="place()">Place order</button>`}
+async function place(){const g=i=>$(i).value.trim();
+if(!g("an")||!/^[6-9]\d{9}$/.test(g("ap"))||!g("aa")||!g("ac")||!g("az")||!/^[1-9]\d{5}$/.test(g("ax"))){$("em").textContent="Fill every field with a valid 10-digit mobile and 6-digit PIN code.";return}
+const T=totals(),btn=$("pb");btn.disabled=true;
+const code=Array.from({length:10},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");
+const items=cart.map(c=>{const p=P.find(x=>x.id===c.id);return{pid:p.id,name:p.name,size:c.size,price:p.price,q:c.q}});
+try{await DB.order({code,name:g("an"),phone:g("ap"),address:{line:g("aa"),city:g("ac"),state:g("az"),pin:g("ax")},items,subtotal:T.sub,discount:T.dis,delivery:T.del,total:T.tot,coupon:coupon?coupon.code:"",pay:"COD",status:"Placed",date:new Date().toLocaleDateString("en-IN")})}catch(e){btn.disabled=false;$("em").textContent="Order not sent. Check your internet and try again.";return}
+const ph=g("ap");cart=[];coupon=null;save("m_cart",cart);badge();
+$("pn").innerHTML=`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Order placed 🎉</h2><p>Your order ID is <b>${code}</b>. The shop will call you on ${ph} to confirm. Pay cash on delivery.</p><button class="btn" onclick="closeP()">Continue shopping</button>`}
+async function openLogin(m){
+if(user){let mine=[];try{mine=await DB.mine()}catch(e){}
+openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">${user.name}</h2><p style="color:var(--mute)">${user.email}</p><h3>Order history</h3>${mine.length?mine.map(o=>`<div class="fi"><div><b>${o.id}</b> · ${o.date}<br>₹${o.total} · ${o.items.map(i=>i.name+" x"+i.q).join(", ")}<br>Status: <b>${o.status}</b></div></div>`).join(""):"<p>No orders yet.</p>"}<button class="btn g" onclick="DB.out();closeP()">Log out</button>`);return}
+openP(`<button class="x" onclick="closeP()">✕</button><h2 style="margin-top:0">Login / Sign Up</h2><p class="msg" id="lm">${m||""}</p><input class="t" id="ln" placeholder="Name (for sign up)"><input class="t" id="le" type="email" placeholder="Email"><input class="t" id="lp" type="password" placeholder="Password (6+ characters)"><div class="row"><button class="btn" onclick="login('in')">Log in</button><button class="btn g" onclick="login('up')">Sign up</button></div><button class="btn g" style="width:100%;margin-top:10px" onclick="gl()">Continue with Google</button>`)}
+async function login(mode){const n=$("ln").value.trim(),e=$("le").value.trim(),p=$("lp").value;
+if(!/\S+@\S+\.\S+/.test(e)||p.length<6){$("lm").textContent="Enter a valid email and a 6+ character password.";return}
+if(mode==="up"&&!n){$("lm").textContent="Enter your name to sign up.";return}
+try{await DB.auth(mode,n,e,p);closeP();toast("Welcome")}catch(err){$("lm").textContent=({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"This email already has an account. Log in instead."})[err.code]||"Could not continue ("+err.code+")."}}
+async function gl(){try{await DB.google();closeP()}catch(err){$("lm").textContent="Google sign-in did not finish ("+err.code+")."}}
 init();
-</script></body></html>
+</script><script type="module">
+import {app} from "./firebase-config.js";
+import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+const db=getFirestore(app),au=getAuth(app);
+window.DB={
+watch(cb){onSnapshot(query(collection(db,"products"),where("status","==","approved")),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>toast("Could not load products"))},
+async auth(mode,name,email,pw){if(mode==="up"){const c=await createUserWithEmailAndPassword(au,email,pw);await updateProfile(c.user,{displayName:name});window.setUser({name,email,uid:c.user.uid})}else await signInWithEmailAndPassword(au,email,pw)},
+google(){return signInWithPopup(au,new GoogleAuthProvider())},
+out(){return signOut(au)},
+order(o){return setDoc(doc(db,"orders",o.code),{...o,uid:au.currentUser.uid,createdAt:Date.now()})},
+async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}};
+onAuthStateChanged(au,u=>window.setUser(u?{name:u.displayName||u.email.split("@")[0],email:u.email,uid:u.uid}:null));
+DB.watch(l=>window.setProducts(l));
+</script>
+</body></html>
