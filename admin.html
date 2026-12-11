@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MANNU Admin</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+:root{--bg:#e9e7e3;--card:#f6f4f0;--ink:#2a1e17;--mute:#7a6b60;--terra:#b8532f;--olive:#6b7a3a;--line:#d6d1ca}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1814;--card:#2a231e;--ink:#f1e8df;--mute:#a89a8d;--line:#3d342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Arial,sans-serif;padding:0 4vw 60px}
+h2{font:800 28px Georgia,serif;margin:18px 0 8px}input,select,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
+button{background:var(--terra);color:#fff;border:0;border-radius:99px;cursor:pointer;font-weight:600}button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+header{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}header b{font:800 20px Georgia,serif;flex:1}
+.tabs{display:flex;gap:8px;margin:14px 0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stats div{background:var(--card);padding:10px 16px;border-radius:12px}.stats b{display:block;font-size:20px}
+.c{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:6px}.h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.b{padding:2px 10px;border-radius:99px;background:var(--line);font-size:12px}.b.Placed{background:var(--terra);color:#fff}.b.Delivered{background:var(--olive);color:#fff}
+ul{margin:0;padding-left:18px}.r{display:flex;gap:8px}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}td input{width:80px}
+#lg{max-width:360px;margin:12vh auto;display:grid;gap:10px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;display:none}
+</style></head><body>
+<div id="lg"><h2>MANNU Admin</h2><input id="e" type="email" placeholder="Admin email"><input id="p" type="password" placeholder="Password"><button id="lb">Log in</button><p id="lm" style="color:var(--terra)"></p></div>
+<div id="app" hidden>
+<header><b>MANNU Admin</b><button class="g" id="lo">Log out</button></header>
+<div class="tabs"><button onclick="tab('o')">Orders</button><button class="g" onclick="tab('p')">Products</button></div>
+<div id="o"><div class="stats" id="st"></div><div id="ol"></div></div>
+<div id="p" hidden><h2>Add product</h2><div class="f"><input id="n" placeholder="Name"><select id="c"></select><select id="cl"><option>Red clay</option><option>Black clay</option><option>Terracotta</option></select><select id="sz"><option>Small</option><option>Medium</option><option>Large</option></select><input id="pr" type="number" placeholder="Price ₹"><input id="mp" type="number" placeholder="MRP ₹"><input id="sk" type="number" placeholder="Stock"><input id="im" placeholder="Image URL or images/pot.jpg"><input id="d" placeholder="Short description"><button id="ad">Add product</button></div>
+<button class="g" id="sd">Load 12 sample products</button><h2>All products</h2><div style="overflow-x:auto"><table id="pl"></table></div></div>
+</div><div id="toast"></div>
+<script type="module">
+import {app} from "./firebase-config.js";
+import {getFirestore,collection,onSnapshot,query,orderBy,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const SEED=[["Traditional Matka","Water Pots","Red clay","Large",450,599,12,1,90],["Kulhad Water Jug","Water Pots","Terracotta","Medium",320,399,25,0,60],["Cooking Handi","Cooking Pots","Black clay","Medium",380,520,8,1,95],["Biryani Handi","Cooking Pots","Red clay","Large",690,850,4,1,70],["Clay Handi Set","Clay Handis","Red clay","Small",280,350,30,0,50],["Festival Diya (12)","Clay Diyas","Terracotta","Small",120,160,60,2,85],["Round Flower Pot","Flower Pots","Terracotta","Medium",210,260,18,3,40],["Hand-painted Pot","Decorative Pots","Terracotta","Large",890,1100,6,0,65],["Storage Jar","Storage Containers","Black clay","Medium",340,430,0,3,30],["Terracotta Tawa","Kitchen Items","Red clay","Medium",260,340,15,2,55],["Earthen Planter","Planters","Terracotta","Large",520,640,3,3,45],["Mini Tulsi Planter","Planters","Red clay","Small",150,190,40,0,75]]
+.map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
+
+const db=getFirestore(app),au=getAuth(app),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Water Pots","Cooking Pots","Clay Handis","Clay Diyas","Flower Pots","Decorative Pots","Storage Containers","Kitchen Items","Planters"];
+let orders=[],prods=[],started=false,first=true;
+$("c").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2500)};
+$("lb").onclick=async()=>{try{await signInWithEmailAndPassword(au,$("e").value.trim(),$("p").value)}catch(e){$("lm").textContent="Wrong email or password."}};
+$("lo").onclick=()=>signOut(au);
+onAuthStateChanged(au,async u=>{
+ if(!u){$("lg").hidden=false;$("app").hidden=true;return}
+ let ok=false;try{const r=await getDoc(doc(db,"users",u.uid));ok=r.exists()&&r.data().role==="admin"}catch(e){}
+ if(!ok){$("lm").textContent="This account is not an admin.";await signOut(au);return}
+ $("lg").hidden=true;$("app").hidden=false;if(!started){started=true;start()}});
+function start(){
+ onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{
+  if(!first)s.docChanges().forEach(c=>{if(c.type==="added"){toast("New order "+c.doc.id);document.title="(New) MANNU Admin"}});first=false;
+  orders=s.docs.map(d=>({...d.data(),id:d.id}));
+  orders.filter(o=>o.confirmedAt&&Date.now()-o.confirmedAt>7*864e5).forEach(o=>deleteDoc(doc(db,"orders",o.id)));ro()},e=>toast("Cannot read orders: check rules"));
+ onSnapshot(collection(db,"products"),s=>{prods=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.t-a.t);rp()})}
+function ro(){const sales=orders.filter(o=>o.status!=="Placed").reduce((a,o)=>a+o.total,0);
+ $("st").innerHTML=`<div>New orders<b>${orders.filter(o=>o.status==="Placed").length}</b></div><div>Total orders<b>${orders.length}</b></div><div>Confirmed sales<b>₹${sales}</b></div>`;
+ $("ol").innerHTML=orders.map((o,i)=>`<div class="c"><div class="h"><b>${esc(o.id)}</b><span class="b ${esc(o.status)}">${esc(o.status)}</span><span>${esc(o.date)}</span></div>
+<div><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${esc(o.address.line)}, ${esc(o.address.city)}, ${esc(o.address.state)} - ${esc(o.address.pin)}</div>
+<ul>${o.items.map(t=>`<li>${esc(t.name)} (${esc(t.size)}) × ${+t.q} — ₹${+t.price*+t.q}</li>`).join("")}</ul>
+<div>Total <b>₹${o.total}</b> · ${esc(o.pay)}${o.coupon?" · coupon "+esc(o.coupon):""}</div>
+<div class="r">${o.status==="Placed"?`<button onclick="conf(${i})">Confirm</button><button class="g" onclick="rej(${i})">Reject</button>`:`<select onchange="setS(${i},this.value)">${["Confirmed","Packed","Shipped","Delivered"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>`}</div></div>`).join("")||"<p>No orders yet.</p>"}
+function rp(){$("pl").innerHTML="<tr><th>Name<th>Category<th>Price ₹<th>MRP ₹<th>Stock<th>Status<th></tr>"+prods.map((p,i)=>`<tr><td>${esc(p.name)}<td>${esc(p.cat)}<td><input type="number" value="${+p.price}" onchange="upP(${i},'price',+this.value)"><td><input type="number" value="${+p.mrp}" onchange="upP(${i},'mrp',+this.value)"><td><input type="number" value="${+p.stock}" onchange="upP(${i},'stock',+this.value)"><td><select onchange="upP(${i},'status',this.value)"><option ${p.status==="approved"?"selected":""} value="approved">Visible</option><option ${p.status!=="approved"?"selected":""} value="hidden">Hidden</option></select><td><button class="g" onclick="delP(${i})">Delete</button></tr>`).join("")}
+async function conf(i){const o=orders[i],b=writeBatch(db);o.items.forEach(t=>b.update(doc(db,"products",t.pid),{stock:increment(-t.q)}));b.update(doc(db,"orders",o.id),{status:"Confirmed",confirmedAt:Date.now()});
+ try{await b.commit()}catch(e){await updateDoc(doc(db,"orders",o.id),{status:"Confirmed",confirmedAt:Date.now()})}toast("Order confirmed. Stock updated.")}
+async function rej(i){if(confirm("Reject and delete this order?")){await deleteDoc(doc(db,"orders",orders[i].id));toast("Order rejected and deleted")}}
+function setS(i,v){updateDoc(doc(db,"orders",orders[i].id),{status:v});toast("Status: "+v)}
+$("ad").onclick=async()=>{const v=id=>$(id).value.trim();if(!v("n")||!+v("pr")){toast("Add a name and price");return}
+ await addDoc(collection(db,"products"),{name:v("n"),cat:$("c").value,clay:$("cl").value,size:$("sz").value,price:+v("pr"),mrp:+v("mp")||+v("pr"),stock:+v("sk")||0,img:v("im"),desc:v("d")||$("cl").value+", handmade",shape:0,pop:50,status:"approved",seller:"MANNU",t:Date.now()});toast("Product added")};
+$("sd").onclick=()=>{SEED.forEach(({id,...r})=>setDoc(doc(db,"products",id),r));toast("Sample products added")};
+function upP(i,k,v){updateDoc(doc(db,"products",prods[i].id),{[k]:v});toast("Saved")}
+function delP(i){if(confirm("Delete this product?"))deleteDoc(doc(db,"products",prods[i].id))}
+function tab(t){$("o").hidden=t!=="o";$("p").hidden=t!=="p"}
+Object.assign(window,{conf,rej,setS,upP,delP,tab});
+</script></body></html>
