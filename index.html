@@ -1,4 +1,4 @@
-   <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MANNU – The Clay Pot Store</title>
 <meta name="claude:search" content="MANNU is an Indian clay pot online store. Browse water pots, cooking handis, diyas and planters, filter and search, add to cart, check out with cash on delivery, and manage products as a seller or admin. Earthy terracotta look with a grey product grid.">
@@ -150,7 +150,7 @@ $("pn").innerHTML=`<button class="x" onclick="drawCart()">✕</button><h2 style=
 
 async function waitDB(){
  for(let i=0;i<30;i++){if(window.DB)return window.DB;await new Promise(r=>setTimeout(r,100))}
- throw new Error("Firebase module failed to load. Check firebase-config.js on your host.");
+ throw new Error("Database initializing, please try again.");
 }
 
 async function place(){const g=i=>$(i).value.trim();
@@ -183,66 +183,76 @@ async function gl(){try{const dbApi=await waitDB();await dbApi.google(selectedRo
 init();
 </script>
 <script type="module">
-try {
-  const { app } = await import("./firebase-config.js");
-  const { getFirestore, collection, onSnapshot, query, where, getDocs, setDoc, getDoc, doc } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js");
-  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getFirestore,collection,onSnapshot,query,where,getDocs,setDoc,getDoc,doc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-  const db = getFirestore(app), au = getAuth(app);
+const app=initializeApp({
+  apiKey:"AIzaSyAx05UX3fDoZrf3S5AIkd54w1MU6TwcOZA",
+  authDomain:"gointeractive-ecommersestore.firebaseapp.com",
+  projectId:"gointeractive-ecommersestore",
+  storageBucket:"gointeractive-ecommersestore.firebasestorage.app",
+  messagingSenderId:"942748464365",
+  appId:"1:942748464365:web:ff77d308ee3259dba4c8e4",
+  measurementId:"G-1GV117JV5S"
+});
 
-  async function syncUserRole(firebaseUser, preferredRole, fallbackName) {
-    const ref = doc(db, "users", firebaseUser.uid);
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      return { name: data.name || firebaseUser.displayName || firebaseUser.email.split("@")[0], email: firebaseUser.email, uid: firebaseUser.uid, role: data.role || "customer" };
-    } else {
-      const name = fallbackName || firebaseUser.displayName || firebaseUser.email.split("@")[0];
-      const role = preferredRole || "customer";
-      await setDoc(ref, { name, email: firebaseUser.email, role, createdAt: Date.now() });
-      return { name, email: firebaseUser.email, uid: firebaseUser.uid, role };
-    }
-  }
+import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js")
+  .then(m=>m.isSupported().then(ok=>{if(ok)m.getAnalytics(app)}))
+  .catch(()=>{});
 
-  window.DB = {
-    watch(cb) { onSnapshot(query(collection(db, "products"), where("status", "==", "approved")), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), e => toast("Could not load products")) },
-    async auth(mode, name, email, pw, role) {
-      if (mode === "up") {
-        const c = await createUserWithEmailAndPassword(au, email, pw);
-        await updateProfile(c.user, { displayName: name });
-        const u = await syncUserRole(c.user, role, name);
-        window.setUser(u);
-        return u;
-      } else {
-        const c = await signInWithEmailAndPassword(au, email, pw);
-        const u = await syncUserRole(c.user, role);
-        if (role === "seller" && u.role !== "seller" && u.role !== "admin") {
-          await signOut(au);
-          throw new Error("This account is registered as a Customer, not a Seller.");
-        }
-        window.setUser(u);
-        return u;
-      }
-    },
-    async google(role) {
-      const c = await signInWithPopup(au, new GoogleAuthProvider());
-      const u = await syncUserRole(c.user, role);
-      window.setUser(u);
-      return u;
-    },
-    out() { return signOut(au) },
-    order(o) { return setDoc(doc(db, "orders", o.code), { ...o, uid: au.currentUser.uid, createdAt: Date.now() }) },
-    async mine() { const s = await getDocs(query(collection(db, "orders"), where("uid", "==", au.currentUser.uid))); return s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => b.createdAt - a.createdAt) }
-  };
+const db=getFirestore(app),au=getAuth(app);
 
-  onAuthStateChanged(au, async u => {
-    if (!u) { window.setUser(null); return }
-    const profile = await syncUserRole(u);
-    window.setUser(profile);
-  });
-  window.DB.watch(l => window.setProducts(l));
-} catch (err) {
-  alert("Firebase Load Error: " + err.message);
+async function syncUserRole(firebaseUser, preferredRole, fallbackName){
+ const ref=doc(db,"users",firebaseUser.uid);
+ const snap=await getDoc(ref);
+ if(snap.exists()){
+  const data=snap.data();
+  return {name:data.name||firebaseUser.displayName||firebaseUser.email.split("@")[0],email:firebaseUser.email,uid:firebaseUser.uid,role:data.role||"customer"};
+ }else{
+  const name=fallbackName||firebaseUser.displayName||firebaseUser.email.split("@")[0];
+  const role=preferredRole||"customer";
+  await setDoc(ref,{name,email:firebaseUser.email,role,createdAt:Date.now()});
+  return {name,email:firebaseUser.email,uid:firebaseUser.uid,role};
+ }
 }
+
+window.DB={
+watch(cb){onSnapshot(query(collection(db,"products"),where("status","==","approved")),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>toast("Could not load products"))},
+async auth(mode,name,email,pw,role){
+ if(mode==="up"){
+  const c=await createUserWithEmailAndPassword(au,email,pw);
+  await updateProfile(c.user,{displayName:name});
+  const u=await syncUserRole(c.user,role,name);
+  window.setUser(u);
+  return u;
+ }else{
+  const c=await signInWithEmailAndPassword(au,email,pw);
+  const u=await syncUserRole(c.user,role);
+  if(role==="seller"&&u.role!=="seller"&&u.role!=="admin"){
+   await signOut(au);
+   throw new Error("This account is registered as a Customer, not a Seller.");
+  }
+  window.setUser(u);
+  return u;
+ }
+},
+async google(role){
+ const c=await signInWithPopup(au,new GoogleAuthProvider());
+ const u=await syncUserRole(c.user,role);
+ window.setUser(u);
+ return u;
+},
+out(){return signOut(au)},
+order(o){return setDoc(doc(db,"orders",o.code),{...o,uid:au.currentUser.uid,createdAt:Date.now()})},
+async mine(){const s=await getDocs(query(collection(db,"orders"),where("uid","==",au.currentUser.uid)));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.createdAt-a.createdAt)}
+};
+
+onAuthStateChanged(au,async u=>{
+ if(!u){window.setUser(null);return}
+ const profile=await syncUserRole(u);
+ window.setUser(profile);
+});
+window.DB.watch(l=>window.setProducts(l));
 </script>
 </body></html>
