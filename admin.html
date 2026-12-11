@@ -5,7 +5,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#1d1814;--card:#2a231e;--ink:#f1e8df;--mute:#a89a8d;--line:#3d342d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Arial,sans-serif;padding:0 4vw 60px}
 h2{font:800 26px Georgia,serif;margin:18px 0 10px}input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
-button{background:var(--terra);color:#fff;border:0;border-radius:99px;cursor:pointer;font-weight:600;width:auto;padding:10px 18px}button:hover{opacity:.92}
+button{background:var(--terra);color:#fff;border:0;border-radius:99px;cursor:pointer;font-weight:600;width:auto;padding:10px 18px}button:hover{opacity:.92}button:disabled{opacity:.6;cursor:not-allowed}
 button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 header{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}header b{font:800 20px Georgia,serif;flex:1}
 .badge-role{background:var(--olive);color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600}
@@ -85,8 +85,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
       <label>Product Description<textarea id="d" rows="2" placeholder="Describe clay quality, capacity, usage..."></textarea></label>
 
       <div class="box" style="margin:0;background:var(--bg)">
-        <label>Choose Product Image from Phone / Gallery (Camera / File access)
-          <input id="fileImg" type="file" accept="image/*" capture="environment" onchange="handleImgFile(event)">
+        <label>Select Image from Phone Storage / Gallery
+          <input id="fileImg" type="file" accept="image/*" onchange="handleImgFile(event)">
         </label>
         <label>Or Paste Image URL (optional)
           <input id="im" placeholder="https://... (auto-filled if image selected)">
@@ -98,7 +98,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
       </div>
 
       <p id="pubErr" style="color:var(--terra);margin:0;font-size:13px"></p>
-      <button id="ad" style="width:100%;padding:12px">Publish</button>
+      <p id="pubOk" style="color:var(--olive);margin:0;font-size:13px;font-weight:600"></p>
+      <button type="button" id="ad" onclick="publishProduct()" style="width:100%;padding:12px">Publish</button>
     </div>
 
     <div style="overflow-x:auto;margin-top:12px"><table id="pl"></table></div>
@@ -202,6 +203,8 @@ function rp(){
 function openPublishForm(){
  tab("p");
  $("pubBox").hidden=false;
+ $("pubErr").textContent="";
+ $("pubOk").textContent="";
  if(currentUser && !$("sn").value)$("sn").value=currentUser.name;
  $("pubBox").scrollIntoView({behavior:"smooth"});
 }
@@ -222,22 +225,27 @@ function calcDisc(src){
 function handleImgFile(ev){
  const file=ev.target.files && ev.target.files[0];
  if(!file)return;
- $("imgStatus").textContent="Processing image...";
+ $("pubErr").textContent="";
+ $("imgStatus").textContent="Compressing image...";
  const reader=new FileReader();
  reader.onload=e=>{
   const img=new Image();
   img.onload=()=>{
    const canvas=document.createElement("canvas");
-   const maxSide=700;
+   const maxSide=450;
    let w=img.width, h=img.height;
    if(w>h && w>maxSide){h=Math.round(h*maxSide/w);w=maxSide;}
    else if(h>maxSide){w=Math.round(w*maxSide/h);h=maxSide;}
    canvas.width=w; canvas.height=h;
    canvas.getContext("2d").drawImage(img,0,0,w,h);
-   uploadedImgData=canvas.toDataURL("image/jpeg",0.75);
+   uploadedImgData=canvas.toDataURL("image/jpeg",0.55);
    $("imgPrev").src=uploadedImgData;
    $("imgPrev").hidden=false;
    $("imgStatus").textContent="Image ready ("+file.name+")";
+  };
+  img.onerror=()=>{
+   $("pubErr").textContent="Could not read this image file. Try another photo.";
+   $("imgStatus").textContent="Image error";
   };
   img.src=e.target.result;
  };
@@ -255,9 +263,12 @@ async function conf(i){
 async function rej(i){if(confirm("Reject and delete this order?")){await deleteDoc(doc(db,"orders",orders[i].id));toast("Order rejected and deleted")}}
 function setS(i,v){updateDoc(doc(db,"orders",orders[i].id),{status:v});toast("Status: "+v)}
 
-$("ad").onclick=async()=>{
+async function publishProduct(){
  const v=id=>$(id).value.trim();
  $("pubErr").textContent="";
+ $("pubOk").textContent="";
+
+ if(!currentUser){$("pubErr").textContent="Please log in first.";return}
  if(!v("n")){$("pubErr").textContent="Please enter Pot Name.";return}
  if(!+v("pr") || +v("pr")<=0){$("pubErr").textContent="Please enter valid Selling Price.";return}
  if(!v("sn")){$("pubErr").textContent="Please enter Shop Name.";return}
@@ -304,14 +315,15 @@ $("ad").onclick=async()=>{
   $("imgPrev").src="";
   $("imgStatus").textContent="No image selected";
   $("pubBox").hidden=true;
+  $("pubOk").textContent="Published! Visible on store for everyone.";
   toast("Product published! Visible on store for everyone.");
  }catch(err){
-  $("pubErr").textContent="Publish failed: "+err.message;
+  $("pubErr").textContent="Publish failed: "+(err.message||err);
  }finally{
   $("ad").disabled=false;
   $("ad").textContent="Publish";
  }
-};
+}
 
 $("sd").onclick=()=>{SEED.forEach(({id,...r})=>setDoc(doc(db,"products",id),r));toast("Sample products added")};
 function upP(i,k,v){updateDoc(doc(db,"products",prods[i].id),{[k]:v});toast("Saved")}
@@ -320,5 +332,5 @@ function tab(t){
  $("o").hidden=t!=="o";$("p").hidden=t!=="p";
  $("tabO").className=t==="o"?"":"g";$("tabP").className=t==="p"?"":"g";
 }
-Object.assign(window,{conf,rej,setS,upP,delP,tab,openPublishForm,calcDisc,handleImgFile});
+Object.assign(window,{conf,rej,setS,upP,delP,tab,openPublishForm,calcDisc,handleImgFile,publishProduct});
 </script></body></html>
