@@ -24,9 +24,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;borde
 <button class="g" id="sd" hidden>Load 12 sample products (Super Admin)</button><h2>Published Products</h2><div style="overflow-x:auto"><table id="pl"></table></div></div>
 </div><div id="toast"></div>
 <script type="module">
-import {app} from "./firebase-config.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getFirestore,collection,onSnapshot,query,orderBy,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,increment} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const app=initializeApp({
+  apiKey:"AIzaSyAx05UX3fDoZrf3S5AIkd54w1MU6TwcOZA",
+  authDomain:"gointeractive-ecommersestore.firebaseapp.com",
+  projectId:"gointeractive-ecommersestore",
+  storageBucket:"gointeractive-ecommersestore.firebasestorage.app",
+  messagingSenderId:"942748464365",
+  appId:"1:942748464365:web:ff77d308ee3259dba4c8e4",
+  measurementId:"G-1GV117JV5S"
+});
+
+import("https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js")
+  .then(m=>m.isSupported().then(ok=>{if(ok)m.getAnalytics(app)}))
+  .catch(()=>{});
 
 const SEED=[["Traditional Matka","Water Pots","Red clay","Large",450,599,12,1,90],["Kulhad Water Jug","Water Pots","Terracotta","Medium",320,399,25,0,60],["Cooking Handi","Cooking Pots","Black clay","Medium",380,520,8,1,95],["Biryani Handi","Cooking Pots","Red clay","Large",690,850,4,1,70],["Clay Handi Set","Clay Handis","Red clay","Small",280,350,30,0,50],["Festival Diya (12)","Clay Diyas","Terracotta","Small",120,160,60,2,85],["Round Flower Pot","Flower Pots","Terracotta","Medium",210,260,18,3,40],["Hand-painted Pot","Decorative Pots","Terracotta","Large",890,1100,6,0,65],["Storage Jar","Storage Containers","Black clay","Medium",340,430,0,3,30],["Terracotta Tawa","Kitchen Items","Red clay","Medium",260,340,15,2,55],["Earthen Planter","Planters","Terracotta","Large",520,640,3,3,45],["Mini Tulsi Planter","Planters","Red clay","Small",150,190,40,0,75]]
 .map((a,i)=>({id:"p"+i,name:a[0],cat:a[1],clay:a[2],size:a[3],price:a[4],mrp:a[5],stock:a[6],shape:a[7],pop:a[8],status:"approved",seller:"MANNU",sellerId:"admin",t:i,desc:a[2]+", handmade, "+a[3].toLowerCase()+" size"}));
@@ -37,7 +51,10 @@ const CATS=["Water Pots","Cooking Pots","Clay Handis","Clay Diyas","Flower Pots"
 let orders=[],prods=[],started=false,first=true,currentUser=null;
 $("c").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2500)};
-$("lb").onclick=async()=>{try{await signInWithEmailAndPassword(au,$("e").value.trim(),$("p").value)}catch(e){$("lm").textContent="Wrong email or password."}};
+$("lb").onclick=async()=>{
+ $("lm").textContent="Logging in...";
+ try{await signInWithEmailAndPassword(au,$("e").value.trim(),$("p").value)}catch(e){$("lm").textContent="Wrong email or password."}
+};
 $("lo").onclick=()=>signOut(au);
 
 onAuthStateChanged(au,async u=>{
@@ -49,12 +66,12 @@ onAuthStateChanged(au,async u=>{
    userData=r.data();
    ok=(userData.role==="admin"||userData.role==="seller");
   }
- }catch(e){}
+ }catch(e){$("lm").textContent="Database error: "+e.message;return}
  if(!ok){$("lm").textContent="Access Denied: Sign up as a Seller first.";await signOut(au);return}
  currentUser={uid:u.uid,email:u.email,name:userData.name||u.displayName||u.email.split("@")[0],role:userData.role};
  $("sellerBadge").textContent=`${currentUser.name} (${currentUser.role.toUpperCase()})`;
  if(currentUser.role==="admin")$("sd").hidden=false;
- $("lg").hidden=true;$("app").hidden=false;
+ $("lg").hidden=true;$("app").hidden=false;$("lm").textContent="";
  if(!started){started=true;start()}
 });
 
@@ -62,22 +79,14 @@ function start(){
  onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>{
   if(!first)s.docChanges().forEach(c=>{if(c.type==="added"){toast("New order "+c.doc.id);document.title="(New) MANNU Console"}});first=false;
   const allOrders=s.docs.map(d=>({...d.data(),id:d.id}));
-  if(currentUser.role==="admin"){
-   orders=allOrders;
-  }else{
-   orders=allOrders.filter(o=>Array.isArray(o.items)&&o.items.some(item=>item.sellerId===currentUser.uid));
-  }
+  orders=currentUser.role==="admin"?allOrders:allOrders.filter(o=>Array.isArray(o.items)&&o.items.some(item=>item.sellerId===currentUser.uid));
   orders.filter(o=>o.confirmedAt&&Date.now()-o.confirmedAt>7*864e5).forEach(o=>deleteDoc(doc(db,"orders",o.id)));
   ro();
  },e=>toast("Cannot read orders: check Firestore rules"));
 
  onSnapshot(collection(db,"products"),s=>{
   const allProds=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.t-a.t);
-  if(currentUser.role==="admin"){
-   prods=allProds;
-  }else{
-   prods=allProds.filter(p=>p.sellerId===currentUser.uid);
-  }
+  prods=currentUser.role==="admin"?allProds:allProds.filter(p=>p.sellerId===currentUser.uid);
   rp();
  });
 }
